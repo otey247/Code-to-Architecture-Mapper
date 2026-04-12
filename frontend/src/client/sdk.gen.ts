@@ -3,7 +3,7 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, PrivateCreateUserData, PrivateCreateUserResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+import type { ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, PrivateCreateUserData, PrivateCreateUserResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse, Message, ProjectCreate, ProjectPublic, ProjectsPublic, ProjectUpdate, ScanRunPublic, ScanRunsPublic, GraphData, ArchitectureNodePublic, SmellFindingsPublic, SnapshotPublic, SnapshotsPublic } from './types.gen';
 
 export class ItemsService {
     /**
@@ -428,6 +428,122 @@ export class UsersService {
             errors: {
                 422: 'Validation Error'
             }
+        });
+    }
+}
+
+export class ProjectsService {
+    public static listProjects(data: { skip?: number; limit?: number } = {}): CancelablePromise<ProjectsPublic> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/projects/',
+            query: { skip: data.skip, limit: data.limit },
+        });
+    }
+    public static createProject(data: { requestBody: ProjectCreate }): CancelablePromise<ProjectPublic> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/projects/',
+            body: data.requestBody,
+            mediaType: 'application/json',
+        });
+    }
+    public static getProject(data: { projectId: string }): CancelablePromise<ProjectPublic> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/projects/{project_id}',
+            path: { project_id: data.projectId },
+        });
+    }
+    public static updateProject(data: { projectId: string; requestBody: ProjectUpdate }): CancelablePromise<ProjectPublic> {
+        return __request(OpenAPI, {
+            method: 'PATCH',
+            url: '/api/v1/projects/{project_id}',
+            path: { project_id: data.projectId },
+            body: data.requestBody,
+            mediaType: 'application/json',
+        });
+    }
+    public static deleteProject(data: { projectId: string }): CancelablePromise<Message> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/projects/{project_id}',
+            path: { project_id: data.projectId },
+        });
+    }
+}
+
+export class ScansService {
+    public static triggerScan(data: { projectId: string }): CancelablePromise<ScanRunPublic> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/projects/{project_id}/scans',
+            path: { project_id: data.projectId },
+        });
+    }
+    public static listScans(data: { projectId: string; skip?: number; limit?: number }): CancelablePromise<ScanRunsPublic> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/projects/{project_id}/scans',
+            path: { project_id: data.projectId },
+            query: { skip: data.skip, limit: data.limit },
+        });
+    }
+    public static getScan(data: { scanId: string }): CancelablePromise<ScanRunPublic> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/scans/{scan_id}',
+            path: { scan_id: data.scanId },
+        });
+    }
+    public static getScanStatus(data: { scanId: string }): CancelablePromise<{ scan_id: string; status: string; started_at: string | null; completed_at: string | null; error_summary: string | null }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/scans/{scan_id}/status',
+            path: { scan_id: data.scanId },
+        });
+    }
+}
+
+export class AnalysisService {
+    public static getGraph(data: { scanId: string }): CancelablePromise<GraphData> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/scans/{scan_id}/graph',
+            path: { scan_id: data.scanId },
+        });
+    }
+    public static getComponents(data: { scanId: string }): CancelablePromise<Array<ArchitectureNodePublic>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/scans/{scan_id}/components',
+            path: { scan_id: data.scanId },
+        });
+    }
+    public static getSmells(data: { scanId: string }): CancelablePromise<SmellFindingsPublic> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/scans/{scan_id}/smells',
+            path: { scan_id: data.scanId },
+        });
+    }
+}
+
+export class SnapshotsService {
+    public static createSnapshot(data: { projectId: string; requestBody: { name: string; scan_run_id: string } }): CancelablePromise<SnapshotPublic> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/projects/{project_id}/snapshots',
+            path: { project_id: data.projectId },
+            body: data.requestBody,
+            mediaType: 'application/json',
+        });
+    }
+    public static listSnapshots(data: { projectId: string }): CancelablePromise<SnapshotsPublic> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/projects/{project_id}/snapshots',
+            path: { project_id: data.projectId },
         });
     }
 }
