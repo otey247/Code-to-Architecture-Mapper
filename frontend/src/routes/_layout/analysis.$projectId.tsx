@@ -209,11 +209,21 @@ function ArchitectureGraph({
           const color = NODE_COLORS[node.node_type] ?? DEFAULT_COLOR
           const isSelected = selectedId === node.id
           return (
-            // biome-ignore lint/a11y/noStaticElementInteractions: SVG <g> click handler for node selection in architecture graph
+            // biome-ignore lint/a11y/useSemanticElements: SVG <g> cannot be replaced with <button>; role="button" is the correct ARIA pattern for interactive SVG elements
             <g
               key={node.id}
               transform={`translate(${node.x + SVG_PAD},${node.y + SVG_PAD})`}
               onClick={() => setSelectedId(isSelected ? null : node.id)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault()
+                  setSelectedId(isSelected ? null : node.id)
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-pressed={isSelected}
+              aria-label={`${isSelected ? "Deselect" : "Select"} node ${node.display_name} (${node.node_type})`}
               style={{ cursor: "pointer" }}
             >
               <rect

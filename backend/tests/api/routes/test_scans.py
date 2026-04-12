@@ -123,6 +123,48 @@ def test_get_graph_data(
     assert content["scan_run_id"] == scan_id
 
 
+def test_get_graph_data_not_found(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    response = client.get(
+        f"{settings.API_V1_STR}/scans/{uuid.uuid4()}/graph",
+        headers=superuser_token_headers,
+    )
+    assert response.status_code == 404
+
+
+def test_get_graph_data_not_enough_permissions(
+    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+) -> None:
+    project = create_random_project(db)
+    scan = create_scan_for_project(db, project)
+    response = client.get(
+        f"{settings.API_V1_STR}/scans/{scan.id}/graph",
+        headers=normal_user_token_headers,
+    )
+    assert response.status_code == 403
+
+
+def test_get_components(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    project = create_random_project(db)
+    response = client.post(
+        f"{settings.API_V1_STR}/projects/{project.id}/scans",
+        headers=superuser_token_headers,
+    )
+    assert response.status_code == 200
+    scan_id = response.json()["id"]
+
+    response = client.get(
+        f"{settings.API_V1_STR}/scans/{scan_id}/components",
+        headers=superuser_token_headers,
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert isinstance(content, list)
+
+
 def test_get_smells(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
@@ -142,3 +184,25 @@ def test_get_smells(
     content = response.json()
     assert "data" in content
     assert "count" in content
+
+
+def test_get_smells_not_found(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    response = client.get(
+        f"{settings.API_V1_STR}/scans/{uuid.uuid4()}/smells",
+        headers=superuser_token_headers,
+    )
+    assert response.status_code == 404
+
+
+def test_get_smells_not_enough_permissions(
+    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+) -> None:
+    project = create_random_project(db)
+    scan = create_scan_for_project(db, project)
+    response = client.get(
+        f"{settings.API_V1_STR}/scans/{scan.id}/smells",
+        headers=normal_user_token_headers,
+    )
+    assert response.status_code == 403

@@ -44,34 +44,42 @@ def detect_smells(
             db_accessors.append(edge.source_node_id)
 
     # -----------------------------------------------------------------------
-    # 1. Cyclic Dependencies (DFS)
+    # 1. Cyclic Dependencies (DFS with full cycle path collection)
     # -----------------------------------------------------------------------
     visited: set[uuid.UUID] = set()
     rec_stack: set[uuid.UUID] = set()
     cycle_nodes: set[uuid.UUID] = set()
+    path_stack: list[uuid.UUID] = []
+    path_index: dict[uuid.UUID, int] = {}
 
-    def _dfs(node_id: uuid.UUID) -> bool:
+    def _dfs(node_id: uuid.UUID) -> None:
         visited.add(node_id)
         rec_stack.add(node_id)
+        path_index[node_id] = len(path_stack)
+        path_stack.append(node_id)
+
         for neighbour in dep_adj.get(node_id, []):
             if neighbour not in visited:
-                if _dfs(neighbour):
-                    cycle_nodes.add(neighbour)
-                    return True
+                _dfs(neighbour)
             elif neighbour in rec_stack:
-                cycle_nodes.add(node_id)
-                cycle_nodes.add(neighbour)
-                return True
+                # Collect all nodes that form this cycle
+                cycle_start = path_index[neighbour]
+                cycle_nodes.update(path_stack[cycle_start:])
+
         rec_stack.discard(node_id)
-        return False
+        path_index.pop(node_id, None)
+        path_stack.pop()
 
     for nid in list(dep_adj.keys()):
         if nid not in visited:
             _dfs(nid)
 
     if cycle_nodes:
-        affected = [str(nid) for nid in cycle_nodes]
-        names = [node_map[nid].display_name for nid in cycle_nodes if nid in node_map]
+        sorted_cycle_nodes = sorted(cycle_nodes, key=str)
+        affected = [str(nid) for nid in sorted_cycle_nodes]
+        names = [
+            node_map[nid].display_name for nid in sorted_cycle_nodes if nid in node_map
+        ]
         findings.append(
             SmellFinding(
                 scan_run_id=scan_run_id,

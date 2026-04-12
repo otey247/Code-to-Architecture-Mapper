@@ -275,15 +275,14 @@ def scan_directory(root: str | Path) -> ScanResult:
 
         for filename in filenames:
             file_path = dir_path / filename
-            rel_file = str(rel_dir / filename)
+            # Always use "/" as separator so keys are consistent across all maps
+            rel_file = str(rel_dir / filename).replace(os.sep, "/")
 
             if filename.endswith(".py"):
                 # Determine package from directory
                 parts = list(rel_dir.parts)
                 package_name = parts[0] if parts else "."
-                result.packages.setdefault(package_name, []).append(
-                    rel_file.replace(os.sep, ".")
-                )
+                result.packages.setdefault(package_name, []).append(rel_file)
 
                 all_imp, db_imp, ext_imp = _scan_python_file(file_path)
                 if all_imp:

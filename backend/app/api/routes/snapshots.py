@@ -4,7 +4,7 @@ import uuid
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from sqlmodel import col, func, select
+from sqlmodel import SQLModel, col, func, select
 
 from app.api.deps import CurrentUser, SessionDep
 from app.models import (
@@ -18,10 +18,11 @@ from app.models import (
 router = APIRouter(tags=["snapshots"])
 
 
-class SnapshotCreate(SnapshotPublic):
-    """Reuse fields — only name and scan_run_id are required from the caller."""
+class SnapshotCreateBody(SQLModel):
+    """Request body for creating a snapshot."""
 
-    pass
+    name: str
+    scan_run_id: uuid.UUID
 
 
 @router.post("/projects/{project_id}/snapshots", response_model=SnapshotPublic)
@@ -30,8 +31,7 @@ def create_snapshot(
     session: SessionDep,
     current_user: CurrentUser,
     project_id: uuid.UUID,
-    scan_run_id: uuid.UUID,
-    name: str,
+    body: SnapshotCreateBody,
 ) -> Any:
     """Create a snapshot from a completed scan run."""
     project = session.get(Project, project_id)
@@ -40,18 +40,23 @@ def create_snapshot(
     if not current_user.is_superuser and project.owner_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not enough permissions")
 
-    scan_run = session.get(ScanRun, scan_run_id)
+    scan_run = session.get(ScanRun, body.scan_run_id)
     if not scan_run:
         raise HTTPException(status_code=404, detail="Scan run not found")
     if scan_run.project_id != project_id:
         raise HTTPException(
             status_code=400, detail="Scan run does not belong to this project"
         )
+    if scan_run.status != "completed":
+        raise HTTPException(
+            status_code=409,
+            detail="Snapshot can only be created from a completed scan run",
+        )
 
     snapshot = Snapshot(
         project_id=project_id,
-        scan_run_id=scan_run_id,
-        name=name,
+        scan_run_id=body.scan_run_id,
+        name=body.name,
         created_by=current_user.id,
     )
     session.add(snapshot)

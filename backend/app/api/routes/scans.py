@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import os
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
@@ -22,6 +24,48 @@ from app.scanner.python_scanner import scan_directory
 from app.scanner.smell_detector import detect_smells
 
 router = APIRouter(tags=["scans"])
+
+# Base directory that local filesystem scans are restricted to.
+# Defaults to the value of the SCAN_BASE_DIR env var; if not set, local
+# filesystem scanning is disabled and a placeholder architecture is used.
+_SCAN_BASE_DIR: str | None = os.environ.get("SCAN_BASE_DIR")
+
+
+def _resolve_scan_path(repo_ref: str) -> str | None:
+    """
+    Validate and resolve ``repo_ref`` to a safe absolute path.
+
+    Returns the resolved path string when scanning is allowed, or ``None``
+    when the reference should fall back to the placeholder architecture.
+
+    Raises ``HTTPException(400)`` if the path attempts to escape the allowed
+    base directory (path-traversal attack).
+    """
+    if not repo_ref or not _SCAN_BASE_DIR:
+        return None
+
+    base = Path(_SCAN_BASE_DIR).resolve()
+    try:
+        target = (base / repo_ref).resolve()
+    except (ValueError, OSError):
+        return None
+
+    # Reject any path that escapes the configured base directory
+    try:
+        target.relative_to(base)
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Repository reference is outside the allowed scan directory. "
+                "Only paths within the configured base directory are permitted."
+            ),
+        )
+
+    if not target.is_dir():
+        return None
+
+    return str(target)
 
 
 def _run_scan(
@@ -44,8 +88,9 @@ def _run_scan(
         nodes: list[ArchitectureNode]
         edges: list[ArchitectureEdge]
 
-        if repo_ref.startswith("/") or repo_ref.startswith("./"):
-            scan_result = scan_directory(repo_ref)
+        safe_path = _resolve_scan_path(repo_ref)
+        if safe_path:
+            scan_result = scan_directory(safe_path)
             nodes, edges = build_architecture(scan_result, scan_run.id)
         else:
             nodes, edges = build_placeholder_architecture(project.title, scan_run.id)
