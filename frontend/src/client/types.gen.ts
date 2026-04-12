@@ -238,3 +238,110 @@ export type UtilsTestEmailData = {
 export type UtilsTestEmailResponse = (Message);
 
 export type UtilsHealthCheckResponse = (boolean);
+
+// Architecture Mapper Types
+export type ProjectCreate = {
+  title: string;
+  description?: string | null;
+  primary_language?: string | null;
+  repo_source_type?: string | null;
+  repo_reference?: string | null;
+};
+
+export type ProjectUpdate = {
+  title?: string | null;
+  description?: string | null;
+  primary_language?: string | null;
+  repo_source_type?: string | null;
+  repo_reference?: string | null;
+};
+
+export type ProjectPublic = {
+  title: string;
+  description?: string | null;
+  primary_language?: string | null;
+  repo_source_type?: string | null;
+  repo_reference?: string | null;
+  id: string;
+  owner_id: string;
+  created_at?: string | null;
+  updated_at?: string | null;
+};
+
+export type ProjectsPublic = {
+  data: Array<ProjectPublic>;
+  count: number;
+};
+
+export type ScanRunPublic = {
+  id: string;
+  project_id: string;
+  status: string;
+  started_at?: string | null;
+  completed_at?: string | null;
+  error_summary?: string | null;
+  scanner_version: string;
+  created_at?: string | null;
+};
+
+export type ScanRunsPublic = {
+  data: Array<ScanRunPublic>;
+  count: number;
+};
+
+export type ArchitectureNodePublic = {
+  id: string;
+  scan_run_id: string;
+  node_type: string;
+  name: string;
+  display_name: string;
+  parent_node_id?: string | null;
+  metadata_json?: string | null;
+};
+
+export type ArchitectureEdgePublic = {
+  id: string;
+  scan_run_id: string;
+  source_node_id: string;
+  target_node_id: string;
+  edge_type: string;
+  label?: string | null;
+  metadata_json?: string | null;
+};
+
+export type GraphData = {
+  nodes: Array<ArchitectureNodePublic>;
+  edges: Array<ArchitectureEdgePublic>;
+  scan_run_id: string;
+};
+
+export type SmellFindingPublic = {
+  id: string;
+  scan_run_id: string;
+  smell_type: string;
+  title: string;
+  description: string;
+  severity: string;
+  rationale?: string | null;
+  affected_node_ids?: string | null;
+  metadata_json?: string | null;
+};
+
+export type SmellFindingsPublic = {
+  data: Array<SmellFindingPublic>;
+  count: number;
+};
+
+export type SnapshotPublic = {
+  id: string;
+  project_id: string;
+  scan_run_id: string;
+  name: string;
+  created_at?: string | null;
+  created_by: string;
+};
+
+export type SnapshotsPublic = {
+  data: Array<SnapshotPublic>;
+  count: number;
+};
