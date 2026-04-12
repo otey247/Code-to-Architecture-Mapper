@@ -165,6 +165,28 @@ def test_get_components(
     assert isinstance(content, list)
 
 
+def test_get_components_not_found(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    response = client.get(
+        f"{settings.API_V1_STR}/scans/{uuid.uuid4()}/components",
+        headers=superuser_token_headers,
+    )
+    assert response.status_code == 404
+
+
+def test_get_components_not_enough_permissions(
+    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+) -> None:
+    project = create_random_project(db)
+    scan = create_scan_for_project(db, project)
+    response = client.get(
+        f"{settings.API_V1_STR}/scans/{scan.id}/components",
+        headers=normal_user_token_headers,
+    )
+    assert response.status_code == 403
+
+
 def test_get_smells(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
