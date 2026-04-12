@@ -3,7 +3,9 @@ import { createUser } from "./utils/privateApi"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser } from "./utils/user"
 
-test("Projects page is accessible and shows correct title", async ({ page }) => {
+test("Projects page is accessible and shows correct title", async ({
+  page,
+}) => {
   await page.goto("/projects")
   await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible()
   await expect(
@@ -13,9 +15,7 @@ test("Projects page is accessible and shows correct title", async ({ page }) => 
 
 test("New Project button is visible", async ({ page }) => {
   await page.goto("/projects")
-  await expect(
-    page.getByRole("button", { name: "New Project" }),
-  ).toBeVisible()
+  await expect(page.getByRole("button", { name: "New Project" })).toBeVisible()
 })
 
 test.describe("Projects management", () => {

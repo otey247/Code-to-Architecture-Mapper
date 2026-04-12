@@ -48,11 +48,7 @@ const DeleteProject = ({ id, onSuccess }: DeleteProjectProps) => {
 
   return (
     <>
-      <Button
-        variant="destructive"
-        size="sm"
-        onClick={() => setIsOpen(true)}
-      >
+      <Button variant="destructive" size="sm" onClick={() => setIsOpen(true)}>
         <Trash2 className="mr-1 h-4 w-4" />
         Delete
       </Button>

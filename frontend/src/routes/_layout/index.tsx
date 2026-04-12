@@ -1,9 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
-
-import useAuth from "@/hooks/useAuth"
+import { createFileRoute, Link } from "@tanstack/react-router"
 import { ProjectsService } from "@/client"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import useAuth from "@/hooks/useAuth"
 
 export const Route = createFileRoute("/_layout/")({
   component: Dashboard,
@@ -43,9 +42,7 @@ function Dashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold">
-              {projectsData?.count ?? "—"}
-            </p>
+            <p className="text-3xl font-bold">{projectsData?.count ?? "—"}</p>
             <Link
               to="/projects"
               className="text-xs text-primary hover:underline mt-1 inline-block"

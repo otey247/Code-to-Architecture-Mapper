@@ -1,6 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { AlertTriangle, ArrowLeft, CheckCircle, Clock, RefreshCw, Scan, XCircle } from "lucide-react"
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle,
+  Clock,
+  RefreshCw,
+  Scan,
+  XCircle,
+} from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import {
@@ -8,18 +16,13 @@ import {
   type ArchitectureEdgePublic,
   type ArchitectureNodePublic,
   ProjectsService,
+  type ScanRunPublic,
   ScansService,
   type SmellFindingPublic,
-  type ScanRunPublic,
 } from "@/client"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import useCustomToast from "@/hooks/useCustomToast"
 import { handleError } from "@/utils"
@@ -56,7 +59,8 @@ function layoutNodes(nodes: ArchitectureNodePublic[]): PositionedNode[] {
 
   const byType: Record<string, ArchitectureNodePublic[]> = {}
   for (const n of nodes) {
-    ;(byType[n.node_type] ?? (byType[n.node_type] = [])).push(n)
+    if (!byType[n.node_type]) byType[n.node_type] = []
+    byType[n.node_type].push(n)
   }
 
   const positioned: PositionedNode[] = []
@@ -142,6 +146,8 @@ function ArchitectureGraph({
 
   return (
     <svg
+      role="img"
+      aria-label="Architecture dependency graph"
       className="w-full h-full cursor-grab active:cursor-grabbing select-none"
       onWheel={handleWheel}
       onMouseDown={handleMouseDown}
@@ -203,6 +209,7 @@ function ArchitectureGraph({
           const color = NODE_COLORS[node.node_type] ?? DEFAULT_COLOR
           const isSelected = selectedId === node.id
           return (
+            // biome-ignore lint/a11y/noStaticElementInteractions: SVG <g> click handler for node selection in architecture graph
             <g
               key={node.id}
               transform={`translate(${node.x + SVG_PAD},${node.y + SVG_PAD})`}
@@ -258,9 +265,12 @@ const SEVERITY_CLASSES: Record<string, string> = {
 }
 
 function SeverityBadge({ severity }: { severity: string }) {
-  const cls = SEVERITY_CLASSES[severity.toLowerCase()] ?? "bg-muted text-muted-foreground"
+  const cls =
+    SEVERITY_CLASSES[severity.toLowerCase()] ?? "bg-muted text-muted-foreground"
   return (
-    <span className={`inline-flex items-center rounded border px-2 py-0.5 text-xs font-medium ${cls}`}>
+    <span
+      className={`inline-flex items-center rounded border px-2 py-0.5 text-xs font-medium ${cls}`}
+    >
       {severity}
     </span>
   )
@@ -347,8 +357,11 @@ function AnalysisWorkspace() {
   }, [scansData, activeScanId])
 
   // Poll status while a scan is running
-  const activeScan = scansData?.data.find((s: ScanRunPublic) => s.id === activeScanId)
-  const isRunning = activeScan?.status === "running" || activeScan?.status === "pending"
+  const activeScan = scansData?.data.find(
+    (s: ScanRunPublic) => s.id === activeScanId,
+  )
+  const isRunning =
+    activeScan?.status === "running" || activeScan?.status === "pending"
 
   useQuery({
     queryKey: ["scan-status", activeScanId],
@@ -437,6 +450,7 @@ function AnalysisWorkspace() {
                 ))
               : scansData?.data.map((scan: ScanRunPublic) => (
                   <button
+                    type="button"
                     key={scan.id}
                     onClick={() => setActiveScanId(scan.id)}
                     className={`text-left px-3 py-2 rounded-md border text-sm transition-colors ${
@@ -496,20 +510,18 @@ function AnalysisWorkspace() {
               ) : null}
             </div>
           )}
-          {activeScanId && activeScan?.status === "completed" && (
-            <>
-              {graphLoading ? (
-                <div className="flex items-center justify-center h-full">
-                  <Skeleton className="h-3/4 w-3/4 rounded-lg" />
-                </div>
-              ) : (
-                <ArchitectureGraph
-                  nodes={graphData?.nodes ?? []}
-                  edges={graphData?.edges ?? []}
-                />
-              )}
-            </>
-          )}
+          {activeScanId &&
+            activeScan?.status === "completed" &&
+            (graphLoading ? (
+              <div className="flex items-center justify-center h-full">
+                <Skeleton className="h-3/4 w-3/4 rounded-lg" />
+              </div>
+            ) : (
+              <ArchitectureGraph
+                nodes={graphData?.nodes ?? []}
+                edges={graphData?.edges ?? []}
+              />
+            ))}
         </div>
 
         {/* Right: smells panel */}

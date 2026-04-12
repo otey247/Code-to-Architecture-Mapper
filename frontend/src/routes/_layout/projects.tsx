@@ -1,4 +1,8 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { FolderOpen, Scan, Search } from "lucide-react"
 import { Suspense } from "react"
@@ -36,7 +40,17 @@ export const Route = createFileRoute("/_layout/projects")({
   }),
 })
 
-function ProjectCard({ project }: { project: { id: string; title: string; description?: string | null; primary_language?: string | null; created_at?: string | null } }) {
+function ProjectCard({
+  project,
+}: {
+  project: {
+    id: string
+    title: string
+    description?: string | null
+    primary_language?: string | null
+    created_at?: string | null
+  }
+}) {
   const queryClient = useQueryClient()
   const { showSuccessToast, showErrorToast } = useCustomToast()
 
@@ -63,7 +77,9 @@ function ProjectCard({ project }: { project: { id: string; title: string; descri
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <FolderOpen className="h-5 w-5 text-muted-foreground shrink-0" />
-            <CardTitle className="text-base truncate">{project.title}</CardTitle>
+            <CardTitle className="text-base truncate">
+              {project.title}
+            </CardTitle>
           </div>
           {project.primary_language && (
             <Badge variant="secondary" className="shrink-0 text-xs">
@@ -79,7 +95,9 @@ function ProjectCard({ project }: { project: { id: string; title: string; descri
       </CardHeader>
       <CardContent className="flex flex-col gap-3 pt-0 mt-auto">
         {formattedDate && (
-          <p className="text-xs text-muted-foreground">Created {formattedDate}</p>
+          <p className="text-xs text-muted-foreground">
+            Created {formattedDate}
+          </p>
         )}
         <div className="flex gap-2">
           <Button

@@ -6,9 +6,8 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.core.config import settings
-from app.models import Project, ProjectCreate, ScanRun
+from app.models import Project, ScanRun
 from tests.api.routes.test_projects import create_random_project
-from tests.utils.user import create_random_user
 
 
 def create_scan_for_project(db: Session, project: Project) -> ScanRun:

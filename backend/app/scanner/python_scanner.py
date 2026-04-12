@@ -7,7 +7,6 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-
 # Libraries that indicate database access
 DB_LIBRARIES: set[str] = {
     "sqlalchemy",
